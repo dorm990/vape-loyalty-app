@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: vape-loyalty-bot
+    runtime: node
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TELEGRAM_BOT_TOKEN
+        value: 7483922756:AAFMl_YC5CsoGhlt-adLvHCv7cSX4rigUrU
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: POINTS_PER_PURCHASE
+        value: 10
+      - key: POINTS_PER_DEVICE
+        value: 50
+
+databases:
+  - name: vape-loyalty-db
+    databaseName: vape_loyalty
+    user: vape_user
+    plan: free

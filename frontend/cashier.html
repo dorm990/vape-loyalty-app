@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Панель кассира - Vape Loyalty</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .cashier-header {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            padding: 24px 16px;
+            text-align: center;
+        }
+        
+        .scanner-section {
+            margin: 20px 16px;
+            text-align: center;
+        }
+        
+        .scan-btn {
+            width: 100%;
+            max-width: 300px;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+        
+        .manual-input-section {
+            margin: 20px 16px;
+            background: var(--gray-100);
+            padding: 20px;
+            border-radius: 16px;
+        }
+        
+        .action-buttons {
+            display: grid;
+            gap: 12px;
+            margin: 20px 16px;
+        }
+        
+        .stats-section {
+            margin: 20px 16px;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="cashier-header">
+            <h1>💼 Панель кассира</h1>
+            <p id="store-name">Загрузка...</p>
+        </div>
+
+        <div class="content">
+            <!-- Scanner Section -->
+            <div class="scanner-section">
+                <h3 class="section-title">Сканирование</h3>
+                <button class="scan-btn" onclick="scanUserQR()">
+                    📱 Сканировать QR клиента
+                </button>
+            </div>
+
+            <!-- Manual Input -->
+            <div class="manual-input-section">
+                <h3 class="section-title">Ручной ввод</h3>
+                <div class="form-group">
+                    <label>Telegram ID клиента</label>
+                    <input type="text" id="customer-id" placeholder="123456789">
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="showAddPurchase()">
+                    🛒 Начислить за покупку
+                </button>
+                <button class="btn btn-primary" onclick="showAddRecycle()">
+                    ♻️ Зарегистрировать утилизацию
+                </button>
+                <button class="btn btn-primary" onclick="showConfirmRedemption()">
+                    🎁 Подтвердить получение награды
+                </button>
+            </div>
+
+            <!-- Store Stats -->
+            <div class="stats-section">
+                <h3 class="section-title">Статистика магазина (за 30 дней)</h3>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-customers">0</div>
+                        <div class="stat-label">Клиентов</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-devices">0</div>
+                        <div class="stat-label">Устройств</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-points">0</div>
+                        <div class="stat-label">Баллов выдано</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Purchase Modal -->
+        <div id="purchase-modal" class="modal">
+            <div class="modal-content">
+                <button class="modal-close" onclick="closeModal('purchase-modal')">&times;</button>
+                <h3>Начисление за покупку</h3>
+                <div class="form-group">
+                    <label>Сумма покупки (₽)</label>
+                    <input type="number" id="purchase-amount" placeholder="1000">
+                </div>
+                <div class="form-group">
+                    <label>Баллы (1₽ = 1 балл)</label>
+                    <input type="number" id="purchase-points" placeholder="100" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Код чека (опционально)</label>
+                    <input type="text" id="receipt-code" placeholder="ABC123">
+                </div>
+                <button class="btn btn-primary" onclick="addPurchase()">
+                    Начислить баллы
+                </button>
+            </div>
+        </div>
+
+        <!-- Add Recycle Modal -->
+        <div id="recycle-modal" class="modal">
+            <div class="modal-content">
+                <button class="modal-close" onclick="closeModal('recycle-modal')">&times;</button>
+                <h3>Регистрация утилизации</h3>
+                <div class="form-group">
+                    <label>Тип устройства</label>
+                    <select id="device-type">
+                        <option value="Одноразовый вейп">Одноразовый вейп</option>
+                        <option value="Pod-система">Pod-система</option>
+                        <option value="Мод">Мод</option>
+                        <option value="Другое">Другое</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Бренд</label>
+                    <input type="text" id="device-brand" placeholder="Например: Elf Bar">
+                </div>
+                <div class="form-group">
+                    <label>Баллы за утилизацию</label>
+                    <input type="number" id="recycle-points" value="50">
+                </div>
+                <button class="btn btn-primary" onclick="addRecycle()">
+                    Зарегистрировать
+                </button>
+            </div>
+        </div>
+
+        <!-- Confirm Redemption Modal -->
+        <div id="redemption-modal" class="modal">
+            <div class="modal-content">
+                <button class="modal-close" onclick="closeModal('redemption-modal')">&times;</button>
+                <h3>Подтверждение награды</h3>
+                <p class="modal-subtitle">Отсканируйте QR-код награды клиента</p>
+                <div class="form-group">
+                    <label>ID награды (с QR-кода)</label>
+                    <input type="text" id="redemption-id" placeholder="abc-123-def-456">
+                </div>
+                <button class="btn btn-primary" onclick="confirmRedemption()">
+                    Подтвердить выдачу
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="cashier.js"></script>
+</body>
+</html>

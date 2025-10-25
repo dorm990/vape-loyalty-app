@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Vape Loyalty</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Loader -->
+        <div id="loader" class="loader">
+            <div class="spinner"></div>
+            <p>Загрузка...</p>
+        </div>
+
+        <!-- Main Content -->
+        <div id="main-content" style="display: none;">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-content">
+                    <h1 class="app-title">💨 Vape Loyalty</h1>
+                    <div class="balance-card">
+                        <div class="balance-label">Ваш баланс</div>
+                        <div class="balance-amount" id="balance">0</div>
+                        <div class="balance-subtitle">баллов</div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Navigation Tabs -->
+            <nav class="tabs">
+                <button class="tab active" data-tab="home">
+                    <span class="tab-icon">🏠</span>
+                    <span class="tab-label">Главная</span>
+                </button>
+                <button class="tab" data-tab="rewards">
+                    <span class="tab-icon">🎁</span>
+                    <span class="tab-label">Награды</span>
+                </button>
+                <button class="tab" data-tab="history">
+                    <span class="tab-icon">📊</span>
+                    <span class="tab-label">История</span>
+                </button>
+                <button class="tab" data-tab="profile">
+                    <span class="tab-icon">👤</span>
+                    <span class="tab-label">Профиль</span>
+                </button>
+            </nav>
+
+            <!-- Tab Content -->
+            <div class="content">
+                <!-- Home Tab -->
+                <div id="home" class="tab-content active">
+                    <div class="welcome-section">
+                        <h2>Добро пожаловать! 👋</h2>
+                        <p>Копите баллы за покупки и утилизацию вейпов</p>
+                    </div>
+
+                    <div class="quick-actions">
+                        <h3 class="section-title">Быстрые действия</h3>
+                        <div class="action-grid">
+                            <button class="action-card" onclick="showQRCode()">
+                                <div class="action-icon">📱</div>
+                                <div class="action-title">Мой QR-код</div>
+                                <div class="action-subtitle">Для начисления баллов</div>
+                            </button>
+                            <button class="action-card" onclick="switchTab('rewards')">
+                                <div class="action-icon">🎁</div>
+                                <div class="action-title">Награды</div>
+                                <div class="action-subtitle">Обменять баллы</div>
+                            </button>
+                            <button class="action-card" onclick="showStores()">
+                                <div class="action-icon">🏪</div>
+                                <div class="action-title">Магазины</div>
+                                <div class="action-subtitle">Где сдать устройство</div>
+                            </button>
+                            <button class="action-card" onclick="showPromotions()">
+                                <div class="action-icon">🔥</div>
+                                <div class="action-title">Акции</div>
+                                <div class="action-subtitle">Специальные предложения</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="info-section">
+                        <h3 class="section-title">Как это работает?</h3>
+                        <div class="info-cards">
+                            <div class="info-card">
+                                <div class="info-number">1</div>
+                                <div class="info-text">
+                                    <strong>Покупайте</strong>
+                                    <p>Получайте баллы за каждую покупку</p>
+                                </div>
+                            </div>
+                            <div class="info-card">
+                                <div class="info-number">2</div>
+                                <div class="info-text">
+                                    <strong>Утилизируйте</strong>
+                                    <p>Сдавайте старые устройства и получайте бонусы</p>
+                                </div>
+                            </div>
+                            <div class="info-card">
+                                <div class="info-number">3</div>
+                                <div class="info-text">
+                                    <strong>Обменивайте</strong>
+                                    <p>Тратьте баллы на призы и скидки</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rewards Tab -->
+                <div id="rewards" class="tab-content">
+                    <h2 class="page-title">🎁 Каталог наград</h2>
+                    <div class="filter-chips">
+                        <button class="chip active" data-filter="all">Все</button>
+                        <button class="chip" data-filter="discount">Скидки</button>
+                        <button class="chip" data-filter="product">Товары</button>
+                        <button class="chip" data-filter="merch">Мерч</button>
+                    </div>
+                    <div id="rewards-list" class="rewards-grid"></div>
+                </div>
+
+                <!-- History Tab -->
+                <div id="history" class="tab-content">
+                    <h2 class="page-title">📊 История операций</h2>
+                    <div id="transactions-list" class="transactions-list"></div>
+                </div>
+
+                <!-- Profile Tab -->
+                <div id="profile" class="tab-content">
+                    <h2 class="page-title">👤 Профиль</h2>
+                    <div class="profile-section">
+                        <div class="profile-avatar">
+                            <span id="user-avatar">👤</span>
+                        </div>
+                        <h3 id="user-name">Загрузка...</h3>
+                        <p id="user-id" class="user-id"></p>
+                    </div>
+
+                    <div class="profile-form">
+                        <div class="form-group">
+                            <label>Телефон</label>
+                            <input type="tel" id="phone" placeholder="+7 (999) 123-45-67">
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="email" placeholder="example@mail.com">
+                        </div>
+                        <button class="btn btn-primary" onclick="updateProfile()">Сохранить</button>
+                    </div>
+
+                    <div class="profile-stats">
+                        <h3 class="section-title">Статистика</h3>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-value" id="stat-purchases">0</div>
+                                <div class="stat-label">Покупок</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="stat-recycled">0</div>
+                                <div class="stat-label">Сдано устройств</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="stat-rewards">0</div>
+                                <div class="stat-label">Получено наград</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal for QR Code -->
+        <div id="qr-modal" class="modal">
+            <div class="modal-content">
+                <button class="modal-close" onclick="closeModal('qr-modal')">&times;</button>
+                <h3>Ваш QR-код</h3>
+                <p class="modal-subtitle">Покажите этот код кассиру для начисления баллов</p>
+                <div id="qr-code-display" class="qr-code-display"></div>
+                <p class="user-id-display" id="qr-user-id"></p>
+            </div>
+        </div>
+
+        <!-- Modal for Reward Details -->
+        <div id="reward-modal" class="modal">
+            <div class="modal-content">
+                <button class="modal-close" onclick="closeModal('reward-modal')">&times;</button>
+                <div id="reward-details"></div>
+            </div>
+        </div>
+
+        <!-- Modal for Stores -->
+        <div id="stores-modal" class="modal">
+            <div class="modal-content">
+                <button class="modal-close" onclick="closeModal('stores-modal')">&times;</button>
+                <h3>🏪 Наши магазины</h3>
+                <div id="stores-list" class="stores-list"></div>
+            </div>
+        </div>
+
+        <!-- Modal for Promotions -->
+        <div id="promotions-modal" class="modal">
+            <div class="modal-content">
+                <button class="modal-close" onclick="closeModal('promotions-modal')">&times;</button>
+                <h3>🔥 Акции и предложения</h3>
+                <div id="promotions-list" class="promotions-list"></div>
+            </div>
+        </div>
+
+        <!-- Modal for Redemption QR -->
+        <div id="redemption-modal" class="modal">
+            <div class="modal-content">
+                <button class="modal-close" onclick="closeModal('redemption-modal')">&times;</button>
+                <h3>✅ Награда получена!</h3>
+                <p class="modal-subtitle">Покажите этот QR-код на кассе</p>
+                <div id="redemption-qr-display" class="qr-code-display"></div>
+                <div id="redemption-info" class="redemption-info"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
